@@ -19,6 +19,7 @@ function init() {
 	show_advanced_options();
 	edit_embed_regex();
 	set_default_embed_regex();
+	keep_embed_regex_on_submit();
 	closeSubmitMsg();
 	submitEnable();
 }
@@ -234,10 +235,42 @@ function set_default_embed_regex() {
 			/** get the value of the default embed regex **/
 			let default_regex = jQuery( "#default_embed_regex" ).val();
 
+			/** Enable the textarea so the change counts for the save button **/
+			let embed_regex = document.getElementById( 'embed_regex' );
+			embed_regex.disabled = false;
+			jQuery( '#edit_embed_regex' ).hide();
+
 			/** Update the textarea of the embed regex **/
-			jQuery( '#embed_regex' ).val( default_regex );
+			jQuery( embed_regex ).val( default_regex ).trigger( 'input' );
 
 			return false;
+		}
+	);
+}
+
+/**
+ * Keep a custom embed regex when the settings are saved
+ *
+ * Browsers leave disabled fields out of the form data, and a missing regex
+ * falls back to the default. Only a custom regex is sent, so the default
+ * regex is never stored and keeps following plugin updates. An empty regex
+ * is not sent either, so it falls back to the default.
+ */
+function keep_embed_regex_on_submit() {
+	jQuery( document ).on(
+		'submit',
+		'form',
+		function() {
+			let embed_regex = jQuery( this ).find( '#embed_regex' ).get( 0 );
+
+			if ( ! embed_regex ) {
+				return;
+			}
+
+			let default_regex = jQuery( '#default_embed_regex' ).val();
+			let regex         = embed_regex.value.trim();
+
+			embed_regex.disabled = regex === '' || regex === default_regex.trim();
 		}
 	);
 }
