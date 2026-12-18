@@ -459,8 +459,24 @@ class Embed_Autocorrect extends Base_Cookiebot_Other_Addon {
 	private function get_regex() {
 		return apply_filters(
 			'cybot_cookiebot_embed_regex',
-			$this->settings->get_addon_regex( self::OPTION_NAME, $this->get_default_regex() )
+			$this->get_stored_regex()
 		);
+	}
+
+	/**
+	 * Returns the regex saved in the settings, or the default regex
+	 * The cybot_cookiebot_embed_regex filter is not applied, so the settings
+	 * page never saves the filtered regex back to the database
+	 * An empty or whitespace-only saved regex falls back to the default regex,
+	 * as preg_match_all would match nothing with it
+	 *
+	 * @return string
+	 */
+	private function get_stored_regex() {
+		$default = $this->get_default_regex();
+		$stored  = $this->settings->get_addon_regex( self::OPTION_NAME, $default );
+
+		return '' === trim( $stored ) ? $default : $stored;
 	}
 
 	/**
@@ -478,14 +494,14 @@ class Embed_Autocorrect extends Base_Cookiebot_Other_Addon {
 	}
 
 	/**
-	 * Returns true if the default and the normal regex functions match
+	 * Returns true if the saved regex is the default regex
 	 *
 	 * @return bool
 	 *
 	 * @since 2.4.6
 	 */
 	private function is_regex_default() {
-		return $this->get_regex() === $this->get_default_regex();
+		return $this->get_stored_regex() === $this->get_default_regex();
 	}
 
 	/**
@@ -495,7 +511,7 @@ class Embed_Autocorrect extends Base_Cookiebot_Other_Addon {
 	public function get_extra_addon_options_html() {
 		$view_args = array(
 			'addon_option_name' => self::OPTION_NAME,
-			'regex'             => $this->get_regex(),
+			'regex'             => $this->get_stored_regex(),
 			'regex_is_default'  => $this->is_regex_default(),
 			'default_regex'     => $this->get_default_regex(),
 			'info_icon'         => asset_url( 'img/icons/info.svg' ),
