@@ -467,11 +467,16 @@ class Embed_Autocorrect extends Base_Cookiebot_Other_Addon {
 	 * Returns the regex saved in the settings, or the default regex
 	 * The cybot_cookiebot_embed_regex filter is not applied, so the settings
 	 * page never saves the filtered regex back to the database
+	 * An empty or whitespace-only saved regex falls back to the default regex,
+	 * as preg_match_all would match nothing with it
 	 *
 	 * @return string
 	 */
 	private function get_stored_regex() {
-		return $this->settings->get_addon_regex( self::OPTION_NAME, $this->get_default_regex() );
+		$default = $this->get_default_regex();
+		$stored  = $this->settings->get_addon_regex( self::OPTION_NAME, $default );
+
+		return '' === trim( $stored ) ? $default : $stored;
 	}
 
 	/**
