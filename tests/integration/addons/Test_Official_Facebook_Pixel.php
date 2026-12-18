@@ -3,6 +3,10 @@
 namespace cybot\cookiebot\tests\integration\addons;
 
 use cybot\cookiebot\addons\controller\addons\official_facebook_pixel\Official_Facebook_Pixel;
+use cybot\cookiebot\lib\buffer\Buffer_Output;
+use cybot\cookiebot\lib\Cookie_Consent;
+use cybot\cookiebot\lib\script_loader_tag\Script_Loader_Tag;
+use cybot\cookiebot\lib\Settings_Service;
 use PHPUnit\Framework\ExpectationFailedException;
 use SebastianBergmann\RecursionContext\InvalidArgumentException;
 use WP_UnitTestCase;
@@ -322,5 +326,58 @@ add_action(
 TEXT;
 
 		$this->assertNotFalse( strpos( $content, $snippet ) );
+	}
+
+	/**
+	 * @covers \cybot\cookiebot\addons\controller\addons\official_facebook_pixel\Official_Facebook_Pixel::hold_signals_without_consent
+	 * @throws ExpectationFailedException
+	 * @throws InvalidArgumentException
+	 * @throws \Exception
+	 */
+	public function test_official_facebook_pixel_holds_signals_without_consent() {
+		$this->load_addon_configuration( '0' );
+
+		$this->assertTrue( apply_filters( 'facebook_signals_held', false ) );
+	}
+
+	/**
+	 * @covers \cybot\cookiebot\addons\controller\addons\official_facebook_pixel\Official_Facebook_Pixel::hold_signals_without_consent
+	 * @throws ExpectationFailedException
+	 * @throws InvalidArgumentException
+	 * @throws \Exception
+	 */
+	public function test_official_facebook_pixel_holds_signals_with_partial_consent() {
+		$this->load_addon_configuration( '{"necessary":"true","preferences":"true","statistics":"true","marketing":"false"}' );
+
+		$this->assertTrue( apply_filters( 'facebook_signals_held', false ) );
+	}
+
+	/**
+	 * @covers \cybot\cookiebot\addons\controller\addons\official_facebook_pixel\Official_Facebook_Pixel::hold_signals_without_consent
+	 * @throws ExpectationFailedException
+	 * @throws InvalidArgumentException
+	 * @throws \Exception
+	 */
+	public function test_official_facebook_pixel_does_not_hold_signals_with_consent() {
+		$this->load_addon_configuration( '-1' );
+
+		$this->assertFalse( apply_filters( 'facebook_signals_held', false ) );
+		$this->assertTrue( apply_filters( 'facebook_signals_held', true ) );
+	}
+
+	/**
+	 * @param string $consent_cookie Value of the CookieConsent cookie.
+	 *
+	 * @throws \Exception
+	 */
+	private function load_addon_configuration( $consent_cookie ) {
+		$addon = Official_Facebook_Pixel::get_instance(
+			new Settings_Service( null ),
+			new Script_Loader_Tag(),
+			new Cookie_Consent( $consent_cookie ),
+			new Buffer_Output()
+		);
+
+		$addon->load_addon_configuration();
 	}
 }
