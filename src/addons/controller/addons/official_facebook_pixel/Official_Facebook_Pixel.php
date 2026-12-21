@@ -105,6 +105,9 @@ class Official_Facebook_Pixel extends Base_Cookiebot_Plugin_Addon {
 		);
 
 		// Server side pixel events
+		// Meta Pixel queues Conversions API events instead of sending them while its signals are held
+		add_filter( 'facebook_signals_held', array( $this, 'hold_signals_without_consent' ) );
+
 		// Caldera form integration
 		cookiebot_addons_remove_class_action(
 			'caldera_forms_ajax_return',
@@ -238,6 +241,20 @@ class Official_Facebook_Pixel extends Base_Cookiebot_Plugin_Addon {
 			'trackEvent',
 			20
 		);
+	}
+
+	/**
+	 * Holds Meta Pixel signals until the visitor accepts the addon cookie types.
+	 *
+	 * The consent is checked here and not when the filter is added, because the
+	 * addon configuration also loads for visitors who accepted when a cache plugin is active.
+	 *
+	 * @param bool $held Whether Meta Pixel already holds its signals.
+	 *
+	 * @return bool
+	 */
+	public function hold_signals_without_consent( $held ) {
+		return $held || ! $this->cookie_consent->are_cookie_states_accepted( $this->get_cookie_types() );
 	}
 
 	/**

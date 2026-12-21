@@ -29,16 +29,14 @@
 			disabled
 	><?php echo esc_textarea( $regex ); ?></textarea>
 
-	<?php if ( $regex_is_default ) : ?>
-		<button id="edit_embed_regex" class="cb-btn cb-main-btn">
-			<?php
-			esc_html_e(
-				'Edit regex',
-				'cookiebot'
-			);
-			?>
-		</button>
-	<?php endif; ?>
+	<button id="edit_embed_regex" class="cb-btn cb-main-btn" type="button">
+		<?php
+		esc_html_e(
+			'Edit regex',
+			'cookiebot'
+		);
+		?>
+	</button>
 
 	<button
 			id="btn_default_embed_regex"
@@ -52,9 +50,10 @@
 		);
 		?>
 	</button>
+	<?php // esc_textarea like the textarea above, so the JS compares both values exactly (esc_attr does not double-encode). ?>
 	<input
 			type="hidden"
 			name="default_embed_regex"
 			id="default_embed_regex"
-			value="<?php echo esc_html( $default_regex ); ?>"/>
+			value="<?php echo esc_textarea( $default_regex ); ?>"/>
 </div>

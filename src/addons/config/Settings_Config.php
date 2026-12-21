@@ -122,7 +122,7 @@ class Settings_Config {
 			'cookiebot_addons_custom_js',
 			asset_url( 'js/backend/prior-consent-settings.js' ),
 			array( 'jquery' ),
-			'1.8',
+			Cookiebot_WP::COOKIEBOT_PLUGIN_VERSION,
 			true
 		);
 		wp_localize_script(
