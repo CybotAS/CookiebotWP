@@ -150,7 +150,7 @@ TEXT;
 	public function test_official_facebook_pixel_holds_signals_without_consent() {
 		$this->load_addon_configuration( '0' );
 
-		$this->assertTrue( apply_filters( 'facebook_signals_held', false ) );
+		$this->assertTrue( $this->apply_signals_held_filter( false ) );
 	}
 
 	/**
@@ -162,7 +162,7 @@ TEXT;
 	public function test_official_facebook_pixel_holds_signals_with_partial_consent() {
 		$this->load_addon_configuration( '{"necessary":"true","preferences":"true","statistics":"true","marketing":"false"}' );
 
-		$this->assertTrue( apply_filters( 'facebook_signals_held', false ) );
+		$this->assertTrue( $this->apply_signals_held_filter( false ) );
 	}
 
 	/**
@@ -174,8 +174,8 @@ TEXT;
 	public function test_official_facebook_pixel_does_not_hold_signals_with_consent() {
 		$this->load_addon_configuration( '-1' );
 
-		$this->assertFalse( apply_filters( 'facebook_signals_held', false ) );
-		$this->assertTrue( apply_filters( 'facebook_signals_held', true ) );
+		$this->assertFalse( $this->apply_signals_held_filter( false ) );
+		$this->assertTrue( $this->apply_signals_held_filter( true ) );
 	}
 
 	/**
@@ -203,5 +203,15 @@ TEXT;
 		);
 
 		$addon->load_addon_configuration();
+	}
+
+	/**
+	 * @param bool $held Whether Meta Pixel already holds its signals.
+	 *
+	 * @return bool
+	 */
+	private function apply_signals_held_filter( $held ) {
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Meta Pixel hook, not ours.
+		return apply_filters( 'facebook_signals_held', $held );
 	}
 }
